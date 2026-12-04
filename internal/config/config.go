@@ -20,15 +20,15 @@ func Load() (Config, error){
 	cfg := Config{
 		Addr:		getenv("ADDR", ":8080"),
 		Env:		getenv("APP_ENV", "dev"),
-		DatabaseURL: os.Getenv("Database_URL"),
+		DatabaseURL: os.Getenv("DATABASE_URL"),
 		RedisURL: getenv("REDIS_URL", "redis://localhost:6379"),
-		JWTSecret: os.Getenv("JWT_Secret"),
+		JWTSecret: os.Getenv("JWT_SECRET"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, fmt.Errorf("Databse_URL is required")
 	}
 	if cfg.JWTSecret == ""{
-		return Config{}, fmt.Errorf("JWTSecret is required")
+		return Config{}, fmt.Errorf("JWTSECRET is required")
 	}
 	return cfg, nil
 }

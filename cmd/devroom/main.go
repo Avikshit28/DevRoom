@@ -3,14 +3,17 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
 	"github.com/Avikshit28/DevRoom/internal/config"
 	"github.com/Avikshit28/DevRoom/internal/server"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 func main(){
 	if err := run(); err != nil{
@@ -31,9 +34,15 @@ func run()error{
 		handler = slog.NewJSONHandler(os.Stdout, nil)
 	}
 	logger := slog.New(handler)
+	pool, err := openDB(cfg.DatabaseURL)
+	if err != nil{
+		return err
+	}
+	defer pool.Close()
+	logger.Info("database connected successfully")
 	srv := &http.Server{
 		Addr:		cfg.Addr,
-		Handler:	server.New(logger).Routes(),
+		Handler:	server.New(logger, pool).Routes(),
 		ReadHeaderTimeout:	5 * time.Second,
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -55,5 +64,19 @@ func run()error{
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+
+}
+func openDB(url string) (*pgxpool.Pool, error){
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil{
+		return nil, fmt.Errorf("create pool: %w", err)
+	}
+	if err := pool.Ping(ctx); err!= nil{
+		pool.Close()
+		return nil, fmt.Errorf("ping database: %w", err)
+	}
+	return pool, nil
 
 }
