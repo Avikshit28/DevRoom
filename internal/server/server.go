@@ -21,6 +21,6 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request){
 }
 func (s *Server) Routes() http.Handler{
 	mux := http.NewServeMux()
-	mux.HandleFunc("Get /healthz", s.handleHealth)
+	mux.HandleFunc("GET /healthz", s.handleHealth)
 	return s.logRequests(mux)
 }
