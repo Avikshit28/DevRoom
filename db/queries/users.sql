@@ -1,12 +1,12 @@
 -- name: CreateUser :one
-INSERT INTO users (email, name, password_hash)
+INSERT INTO users (email, name, avatar_url)
 VALUES ($1, $2, $3)
-RETURNING id, email, name, created_at;
+RETURNING *;
 
 -- name: GetUserByEmail :one
 SELECT * FROM users
 WHERE email = $1;
 
 -- name: GetUserByID :one
-SELECT id, email, name, created_at FROM users
+SELECT * FROM users
 WHERE id = $1;
