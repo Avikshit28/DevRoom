@@ -11,6 +11,18 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Invite struct {
+	ID        uuid.UUID     `json:"id"`
+	RoomID    uuid.UUID     `json:"room_id"`
+	Role      string        `json:"role"`
+	TokenHash string        `json:"token_hash"`
+	CreatedBy uuid.UUID     `json:"created_by"`
+	ExpiresAt time.Time     `json:"expires_at"`
+	UsedAt    *time.Time    `json:"used_at"`
+	UsedBy    uuid.NullUUID `json:"used_by"`
+	CreatedAt time.Time     `json:"created_at"`
+}
+
 type Note struct {
 	ID        uuid.UUID `json:"id"`
 	SessionID uuid.UUID `json:"session_id"`
@@ -37,6 +49,15 @@ type Problem struct {
 	MemoryLimitMb int32         `json:"memory_limit_mb"`
 	CreatedAt     time.Time     `json:"created_at"`
 	UpdatedAt     time.Time     `json:"updated_at"`
+}
+
+type RefreshToken struct {
+	ID        uuid.UUID  `json:"id"`
+	UserID    uuid.UUID  `json:"user_id"`
+	TokenHash string     `json:"token_hash"`
+	ExpiresAt time.Time  `json:"expires_at"`
+	RevokedAt *time.Time `json:"revoked_at"`
+	CreatedAt time.Time  `json:"created_at"`
 }
 
 type Room struct {
@@ -81,9 +102,17 @@ type TestCase struct {
 }
 
 type User struct {
-	ID           uuid.UUID `json:"id"`
-	Email        string    `json:"email"`
-	Name         string    `json:"name"`
-	PasswordHash string    `json:"password_hash"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID        uuid.UUID `json:"id"`
+	Email     string    `json:"email"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"created_at"`
+	AvatarUrl string    `json:"avatar_url"`
+}
+
+type UserIdentity struct {
+	Provider       string    `json:"provider"`
+	ProviderUserID string    `json:"provider_user_id"`
+	UserID         uuid.UUID `json:"user_id"`
+	Email          string    `json:"email"`
+	CreatedAt      time.Time `json:"created_at"`
 }
