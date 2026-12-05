@@ -3,12 +3,20 @@ import (
 	"fmt"
 	"os"
 )
-type Config struct{
-	Addr		string
-	Env			string
-	DatabaseURL	string
-	RedisURL	string
-	JWTSecret	string
+type Config struct {
+	Addr        string
+	Env         string
+	DatabaseURL string
+	RedisURL    string
+	JWTSecret   string
+
+	BaseURL     string
+	FrontendURL string
+
+	GitHubClientID     string
+	GitHubClientSecret string
+	GoogleClientID     string
+	GoogleClientSecret string
 }
 func getenv(key, fallback string) string{
 	if v, ok := os.LookupEnv(key); ok{
@@ -23,6 +31,13 @@ func Load() (Config, error){
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		RedisURL: getenv("REDIS_URL", "redis://localhost:6379"),
 		JWTSecret: os.Getenv("JWT_SECRET"),
+		BaseURL:     getenv("BASE_URL", "http://localhost:8080"),
+		FrontendURL: getenv("FRONTEND_URL", "http://localhost:5173"),
+
+		GitHubClientID:     os.Getenv("GITHUB_CLIENT_ID"),
+		GitHubClientSecret: os.Getenv("GITHUB_CLIENT_SECRET"),
+		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, fmt.Errorf("Databse_URL is required")

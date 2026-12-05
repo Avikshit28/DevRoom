@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Avikshit28/DevRoom/internal/auth"
 	"github.com/Avikshit28/DevRoom/internal/config"
 	"github.com/Avikshit28/DevRoom/internal/server"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -40,6 +41,12 @@ func run()error{
 	}
 	defer pool.Close()
 	logger.Info("database connected successfully")
+	providers := auth.NewProviders(cfg)
+	names := make([]string, 0, len(providers))
+	for name := range providers {
+		names = append(names, name)
+	}
+	logger.Info("oauth providers enabled", "providers", names)
 	srv := &http.Server{
 		Addr:		cfg.Addr,
 		Handler:	server.New(logger, pool).Routes(),
