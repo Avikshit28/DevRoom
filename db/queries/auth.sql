@@ -19,3 +19,10 @@ WHERE token_hash = $1 AND revoked_at IS NULL;
 UPDATE refresh_tokens
 SET revoked_at = now()
 WHERE user_id = $1 AND revoked_at IS NULL;
+
+-- name: GetRefreshTokenOwner :one
+-- Looks up a refresh token whatever its state. ConsumeRefreshToken returns no
+-- row for an expired, revoked OR already-used token, so it cannot say whose
+-- token it was; this can, which is what lets a reuse revoke the whole family.
+SELECT user_id FROM refresh_tokens
+WHERE token_hash = $1;

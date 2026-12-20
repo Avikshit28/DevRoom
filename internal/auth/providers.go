@@ -1,4 +1,5 @@
 package auth
+
 import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/github"
@@ -6,6 +7,7 @@ import (
 
 	"github.com/Avikshit28/DevRoom/internal/config"
 )
+
 // NewProvider returns one OAuth config per provider that has credentials set
 // The map key ("github", "google") is used in URLs and stored in user_identities.provider
 func NewProviders(cfg config.Config) map[string]*oauth2.Config {

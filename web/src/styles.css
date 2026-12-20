@@ -1,0 +1,536 @@
+/* DevRoom design language.
+   Derived from the supplied render recipe: amber #d8a86a over a warm near-black,
+   desaturated neutrals, glow used as signal rather than decoration.
+   Layout idea: dense mono-leaning chrome around generous reading measures.
+   Single theme by choice: this sits beside a dark Monaco editor all session. */
+
+:root {
+  color-scheme: dark;
+
+  /* Warm near-black: neutrals biased toward the amber accent, not pure grey. */
+  --bg: #100d0a;
+  --surface: #191511;
+  --surface-raised: #221d17;
+  --line: #322a21;
+
+  --text: #f0e9e0;
+  --text-dim: #a89c8d;
+  --text-faint: #6f6557;
+
+  /* The accent from the recipe. Used for one thing per view. */
+  --accent: #d8a86a;
+  --accent-strong: #e8bd84;
+  --accent-dim: #8a6b42;
+
+  /* Semantic colours, kept separate from the accent. */
+  --ok: #7fae6e;
+  --warn: #d4a037;
+  --bad: #c9614f;
+
+  --display: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+
+  /* Bloom from the recipe, reduced to a focus/live signal. */
+  --glow: 0 0 0 1px var(--accent-dim), 0 0 18px -4px rgb(216 168 106 / 45%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.08;
+}
+h2 {
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  line-height: 1.2;
+}
+h3 {
+  font-size: 1.0625rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-color: var(--accent-dim);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+code,
+.mono {
+  font-family: var(--display);
+  font-size: 0.9em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- layout ---------- */
+
+.shell {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 480px) {
+  .shell {
+    padding: 0 16px;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- site chrome ---------- */
+
+.topbar {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 14px -2px var(--accent);
+  rotate: 45deg;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.9rem;
+}
+
+.nav a {
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--text);
+}
+
+footer.site {
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding: 28px 0;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 10px 18px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent-dim);
+  background: #2a231b;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1206;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.875rem;
+}
+
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* ---------- surfaces ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.eyebrow {
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.lede {
+  color: var(--text-dim);
+  font-size: 1.0625rem;
+  max-width: 62ch;
+}
+
+/* ---------- pills / status ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill-live {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  box-shadow: var(--glow);
+}
+
+.pill-live .pill-dot {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+.pill-scheduled {
+  color: var(--text-dim);
+}
+.pill-ended {
+  color: var(--text-faint);
+}
+.pill-ok {
+  color: var(--ok);
+}
+.pill-bad {
+  color: var(--bad);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-live .pill-dot {
+    animation: none;
+  }
+  * {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- forms ---------- */
+
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  font-family: var(--body);
+  font-size: 0.9375rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-dim);
+  outline: none;
+  box-shadow: var(--glow);
+}
+
+.field-hint {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+  margin-top: 6px;
+}
+
+/* ---------- messages ---------- */
+
+.notice {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
+.notice-bad {
+  border-left-color: var(--bad);
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--r-lg);
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--accent-dim);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---------- room ---------- */
+
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+}
+
+@media (max-width: 900px) {
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--text-faint);
+  font-family: var(--display);
+  font-size: 0.8125rem;
+  background-image: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 2%) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgb(255 255 255 / 2%) 50%,
+      rgb(255 255 255 / 2%) 75%,
+      transparent 75%
+    );
+  background-size: 14px 14px;
+}
+
+.timer-readout {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 6px;
+}
+
+.tab {
+  font-family: var(--display);
+  font-size: 0.8125rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  padding: 10px 10px 8px;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- landing hero ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 32px;
+}
+
+.hero-art {
+  height: 440px;
+  min-width: 0;
+  /* The art is drawn on black; a faint inner glow seats it in the page. */
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgb(216 168 106 / 7%), transparent 70%);
+}
+
+/* Below two columns the art would be squeezed to nothing, so drop it:
+   it is decoration, and the copy and buttons matter more on a phone. */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-art {
+    display: none;
+  }
+}
+
+/* The room is a full-bleed app layout, so its header must share the room's
+   own gutter rather than the centred .shell measure used on content pages. */
+.room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  padding: 0 12px;
+  width: 100%;
+  max-width: 100%;
+}

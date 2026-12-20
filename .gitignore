@@ -1,0 +1,15 @@
+# local secrets
+.env
+
+# build output
+/bin/
+
+# frontend (added later)
+web/node_modules/
+web/dist/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

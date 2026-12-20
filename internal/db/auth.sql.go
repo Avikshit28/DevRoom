@@ -44,6 +44,21 @@ func (q *Queries) CreateRefreshToken(ctx context.Context, arg CreateRefreshToken
 	return err
 }
 
+const getRefreshTokenOwner = `-- name: GetRefreshTokenOwner :one
+SELECT user_id FROM refresh_tokens
+WHERE token_hash = $1
+`
+
+// Looks up a refresh token whatever its state. ConsumeRefreshToken returns no
+// row for an expired, revoked OR already-used token, so it cannot say whose
+// token it was; this can, which is what lets a reuse revoke the whole family.
+func (q *Queries) GetRefreshTokenOwner(ctx context.Context, tokenHash string) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, getRefreshTokenOwner, tokenHash)
+	var user_id uuid.UUID
+	err := row.Scan(&user_id)
+	return user_id, err
+}
+
 const revokeAllRefreshTokensForUser = `-- name: RevokeAllRefreshTokensForUser :exec
 UPDATE refresh_tokens
 SET revoked_at = now()
