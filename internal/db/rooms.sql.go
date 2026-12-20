@@ -29,18 +29,19 @@ func (q *Queries) AddParticipant(ctx context.Context, arg AddParticipantParams) 
 }
 
 const createRoom = `-- name: CreateRoom :one
-INSERT INTO rooms (created_by, title)
-VALUES ($1, $2)
+INSERT INTO rooms (created_by, title, language)
+VALUES ($1, $2, $3)
 RETURNING id, created_by, title, problem_id, language, created_at
 `
 
 type CreateRoomParams struct {
 	CreatedBy uuid.UUID `json:"created_by"`
 	Title     string    `json:"title"`
+	Language  string    `json:"language"`
 }
 
 func (q *Queries) CreateRoom(ctx context.Context, arg CreateRoomParams) (Room, error) {
-	row := q.db.QueryRow(ctx, createRoom, arg.CreatedBy, arg.Title)
+	row := q.db.QueryRow(ctx, createRoom, arg.CreatedBy, arg.Title, arg.Language)
 	var i Room
 	err := row.Scan(
 		&i.ID,
@@ -89,8 +90,26 @@ func (q *Queries) GetRoom(ctx context.Context, id uuid.UUID) (Room, error) {
 	return i, err
 }
 
+const joinRoom = `-- name: JoinRoom :exec
+INSERT INTO participants (room_id, user_id, role)
+VALUES ($1, $2, $3)
+ON CONFLICT (room_id, user_id) DO NOTHING
+`
+
+type JoinRoomParams struct {
+	RoomID uuid.UUID `json:"room_id"`
+	UserID uuid.UUID `json:"user_id"`
+	Role   string    `json:"role"`
+}
+
+// Idempotent: accepting an invite twice, or racing two accepts, must not fail.
+func (q *Queries) JoinRoom(ctx context.Context, arg JoinRoomParams) error {
+	_, err := q.db.Exec(ctx, joinRoom, arg.RoomID, arg.UserID, arg.Role)
+	return err
+}
+
 const listRoomsForUser = `-- name: ListRoomsForUser :many
-SELECT r.id, r.title, r.created_at, p.role
+SELECT r.id, r.title, r.language, r.created_at, p.role
 FROM rooms r
 JOIN participants p ON p.room_id = r.id
 WHERE p.user_id = $1
@@ -100,6 +119,7 @@ ORDER BY r.created_at DESC
 type ListRoomsForUserRow struct {
 	ID        uuid.UUID `json:"id"`
 	Title     string    `json:"title"`
+	Language  string    `json:"language"`
 	CreatedAt time.Time `json:"created_at"`
 	Role      string    `json:"role"`
 }
@@ -116,6 +136,7 @@ func (q *Queries) ListRoomsForUser(ctx context.Context, userID uuid.UUID) ([]Lis
 		if err := rows.Scan(
 			&i.ID,
 			&i.Title,
+			&i.Language,
 			&i.CreatedAt,
 			&i.Role,
 		); err != nil {

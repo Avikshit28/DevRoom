@@ -15,6 +15,7 @@ import (
 const createIdentity = `-- name: CreateIdentity :exec
 INSERT INTO user_identities (user_id, provider, provider_user_id, email)
 VALUES ($1, $2, $3, $4)
+ON CONFLICT (provider, provider_user_id) DO NOTHING
 `
 
 type CreateIdentityParams struct {
@@ -24,6 +25,8 @@ type CreateIdentityParams struct {
 	Email          string    `json:"email"`
 }
 
+// DO NOTHING makes a repeat link (a double-clicked login) a no-op rather
+// than a primary-key violation; the identity already points at this user.
 func (q *Queries) CreateIdentity(ctx context.Context, arg CreateIdentityParams) error {
 	_, err := q.db.Exec(ctx, createIdentity,
 		arg.UserID,
